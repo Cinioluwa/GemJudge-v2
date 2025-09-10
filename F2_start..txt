@@ -1,0 +1,179 @@
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+import json
+import pandas as pd
+import os
+
+class JobFilterApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Job Listings Filter")
+        self.root.geometry("1000x700")
+        self.root.configure(bg='#f0f0f0')
+
+        # Data storage
+        self.all_jobs_data = []
+        self.filtered_jobs_data = []
+        self.priority_jobs_data = []
+
+        # Style configuration
+        style = ttk.Style()
+        style.theme_use('clam') # Or 'alt', 'default', 'classic'
+
+        self.setup_ui()
+        self._ensure_sample_json_exists() # Helper to create sample data
+
+    def _ensure_sample_json_exists(self):
+        if not os.path.exists("sample_jobs.json"):
+            sample_data = [
+                {"id": "JOB001", "title": "Senior Python Developer", "company": "Innovatech", "location": "Remote", "description": "Seeking an experienced Python developer...", "type": "Full-time", "posted_date": "2024-07-15", "salary": 120000, "skills": ["Python", "Django"]},
+                {"id": "JOB002", "title": "Frontend Developer", "company": "WebCreators", "location": "New York, NY", "description": "Create amazing user interfaces...", "type": "Full-time", "posted_date": "2024-07-20", "salary": 95000, "skills": ["JavaScript", "React"]},
+                {"id": "JOB003", "title": "Data Scientist (Python Focus)", "company": "Data Insights LLC", "location": "San Francisco, CA", "description": "Analyze data, build models. Python is key.", "type": "Full-time", "posted_date": "2024-07-10", "salary": 110000, "skills": ["Python", "Machine Learning"]}
+            ]
+            try:
+                with open("sample_jobs.json", "w") as f:
+                    json.dump(sample_data, f, indent=4)
+                print("Created sample_jobs.json")
+            except Exception as e:
+                print(f"Error creating sample_jobs.json: {e}")
+
+
+    def setup_ui(self):
+        main_frame = ttk.Frame(self.root, padding="10")
+        main_frame.pack(fill="both", expand=True)
+
+        # --- Data Loading Frame ---
+        data_load_frame = ttk.LabelFrame(main_frame, text="📁 Data Loading", padding="10")
+        data_load_frame.pack(fill="x", pady=5)
+
+        self.load_json_button = ttk.Button(data_load_frame, text="📂 Load Job Listings (JSON)", command=self.load_json_data)
+        self.load_json_button.pack(side="left", padx=5)
+
+        self.data_status_label = ttk.Label(data_load_frame, text="No data loaded.", foreground="gray")
+        self.data_status_label.pack(side="left", padx=5)
+
+        # --- Filter Options Frame ---
+        filter_frame = ttk.LabelFrame(main_frame, text="🔍 Filter Options", padding="10")
+        filter_frame.pack(fill="x", pady=5)
+        
+        # Keyword filter
+        ttk.Label(filter_frame, text="Keyword:").grid(row=0, column=0, padx=5, pady=5, sticky="w")
+        self.keyword_var = tk.StringVar()
+        self.keyword_entry = ttk.Entry(filter_frame, textvariable=self.keyword_var, width=30)
+        self.keyword_entry.grid(row=0, column=1, padx=5, pady=5, sticky="ew")
+
+        # Location filter
+        ttk.Label(filter_frame, text="Location:").grid(row=0, column=2, padx=5, pady=5, sticky="w")
+        self.location_var = tk.StringVar()
+        self.location_entry = ttk.Entry(filter_frame, textvariable=self.location_var, width=20)
+        self.location_entry.grid(row=0, column=3, padx=5, pady=5, sticky="ew")
+
+        # Job Type filter
+        ttk.Label(filter_frame, text="Job Type:").grid(row=1, column=0, padx=5, pady=5, sticky="w")
+        self.job_type_var = tk.StringVar(value="Any")
+        self.job_type_combo = ttk.Combobox(filter_frame, textvariable=self.job_type_var,
+                                           values=["Any", "Full-time", "Part-time", "Contract", "Internship"],
+                                           state="readonly", width=18)
+        self.job_type_combo.grid(row=1, column=1, padx=5, pady=5, sticky="ew")
+        
+        # Min Salary filter
+        ttk.Label(filter_frame, text="Min Salary:").grid(row=1, column=2, padx=5, pady=5, sticky="w")
+        self.min_salary_var = tk.StringVar()
+        self.min_salary_entry = ttk.Entry(filter_frame, textvariable=self.min_salary_var, width=10)
+        self.min_salary_entry.grid(row=1, column=3, padx=5, pady=5, sticky="ew")
+
+
+        self.apply_filters_button = ttk.Button(filter_frame, text="🔎 Apply Filters", command=self.apply_filters_and_identify_priority, state="disabled")
+        self.apply_filters_button.grid(row=0, column=4, rowspan=2, padx=10, pady=5, sticky="ns")
+        
+        filter_frame.columnconfigure(1, weight=1)
+        filter_frame.columnconfigure(3, weight=1)
+
+
+        # --- Results Display Frame ---
+        results_frame = ttk.LabelFrame(main_frame, text="📋 Job Listings", padding="10")
+        results_frame.pack(fill="both", expand=True, pady=5)
+
+        self.jobs_tree = ttk.Treeview(results_frame, columns=("ID", "Title", "Company", "Location", "Type", "Salary"), show="headings")
+        self.jobs_tree.heading("ID", text="ID")
+        self.jobs_tree.heading("Title", text="Title")
+        self.jobs_tree.heading("Company", text="Company")
+        self.jobs_tree.heading("Location", text="Location")
+        self.jobs_tree.heading("Type", text="Type")
+        self.jobs_tree.heading("Salary", text="Salary")
+
+        self.jobs_tree.column("ID", width=50, anchor="w")
+        self.jobs_tree.column("Title", width=250, anchor="w")
+        self.jobs_tree.column("Company", width=150, anchor="w")
+        self.jobs_tree.column("Location", width=150, anchor="w")
+        self.jobs_tree.column("Type", width=100, anchor="w")
+        self.jobs_tree.column("Salary", width=80, anchor="e")
+
+        tree_ysb = ttk.Scrollbar(results_frame, orient="vertical", command=self.jobs_tree.yview)
+        tree_xsb = ttk.Scrollbar(results_frame, orient="horizontal", command=self.jobs_tree.xview)
+        self.jobs_tree.configure(yscrollcommand=tree_ysb.set, xscrollcommand=tree_xsb.set)
+
+        tree_ysb.pack(side="right", fill="y")
+        tree_xsb.pack(side="bottom", fill="x")
+        self.jobs_tree.pack(fill="both", expand=True)
+        
+        self.results_status_label = ttk.Label(results_frame, text="Load data and apply filters to see results.")
+        self.results_status_label.pack(pady=5)
+
+
+        # --- Export Frame ---
+        export_frame = ttk.LabelFrame(main_frame, text="📤 Export", padding="10")
+        export_frame.pack(fill="x", pady=5)
+
+        self.save_priority_button = ttk.Button(export_frame, text="💾 Save Priority Jobs to Excel", command=self.save_priority_jobs_to_excel, state="disabled")
+        self.save_priority_button.pack(side="left", padx=5)
+        
+        # TODO: (Optional) Add button to save all filtered jobs
+
+    def load_json_data(self):
+        # TODO: Implement JSON loading functionality
+        # - Use filedialog.askopenfilename
+        # - Read JSON data into self.all_jobs_data
+        # - Update self.data_status_label
+        # - Initially, set self.filtered_jobs_data = self.all_jobs_data
+        # - Call self.display_jobs() to show all jobs
+        # - Enable self.apply_filters_button
+        messagebox.showinfo("Info", "load_json_data function not yet implemented.")
+        # Example: For testing, you can manually set self.all_jobs_data here
+        # self.all_jobs_data = [{"id": "Test1", "title": "Test Job", ...}, ...]
+        # self.display_jobs(self.all_jobs_data)
+
+    def apply_filters_and_identify_priority(self):
+        # TODO: Implement filtering logic
+        # - Get filter criteria from self.keyword_var, self.location_var, etc.
+        # - Filter self.all_jobs_data and store results in self.filtered_jobs_data
+        # - Call self._identify_priority_jobs() based on self.filtered_jobs_data
+        # - Call self.display_jobs(self.filtered_jobs_data)
+        # - Update self.results_status_label (e.g., "X jobs found, Y are priority")
+        # - Enable self.save_priority_button if priority jobs exist
+        messagebox.showinfo("Info", "apply_filters_and_identify_priority function not yet implemented.")
+
+    def _identify_priority_jobs(self):
+        # TODO: Implement logic to identify priority jobs from self.filtered_jobs_data
+        # - Define criteria for priority (e.g., keywords in title, salary threshold)
+        # - Store results in self.priority_jobs_data
+        # - This might be called from apply_filters_and_identify_priority
+        pass # This logic will be part of apply_filters_and_identify_priority in the full solution
+
+    def display_jobs(self, jobs_to_display):
+        # TODO: Populate the self.jobs_tree with jobs_to_display
+        # - Clear existing items in self.jobs_tree
+        # - Iterate through jobs_to_display and insert them
+        # - Handle cases where job attributes might be missing (e.g., job.get('salary', 'N/A'))
+        pass # This will be filled in the full solution
+
+    def save_priority_jobs_to_excel(self):
+        # TODO: Implement saving self.priority_jobs_data to an Excel file
+        # - Use filedialog.asksaveasfilename
+        # - Use pandas to create a DataFrame and save to Excel
+        messagebox.showinfo("Info", "save_priority_jobs_to_excel function not yet implemented.")
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = JobFilterApp(root)
+    root.mainloop()

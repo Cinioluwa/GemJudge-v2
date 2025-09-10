@@ -1,0 +1,58 @@
+"""
+GitHub Trending ➜ Excel Report Generator
+
+Challenge Prompt:
+Build a desktop Python app that scrapes the top 10 trending Python repositories 
+from GitHub and exports them to a styled Excel sheet.
+
+Requirements:
+1. Use customtkinter for a modern UI
+2. "Generate Report" button triggers:
+   - Scrape from https://github.com/trending/python
+   - Extract: repo name, stars, description
+   - Save to output.xlsx using openpyxl
+   - Format with bold headers, auto-sized columns
+
+Bonus:
+- Add metadata sheet (timestamp + source link)
+- Make the app visually appealing (labels, fonts, spacing)
+
+This script provides the starter code template for the challenge.
+"""
+
+import customtkinter as ctk
+# TODO: Import additional modules: requests, bs4, openpyxl, datetime, etc.
+
+# Theme setup
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+class GitHubExcelApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("GitHub Trending ➜ Excel Report")
+        self.root.geometry("400x220")
+
+        # TODO: Add title label at the top
+        # TODO: Add a subtitle or description label
+        # TODO: Add a "Generate Report" button that calls self.generate_report
+        # TODO: Add a footer label at the bottom
+
+    def generate_report(self):
+        # TODO: Scrape GitHub Trending page
+        # TODO: Write data to Excel using openpyxl
+        # TODO: Show success/failure popup using messagebox
+        pass
+
+    def fetch_trending_repos(self):
+        # TODO: Implement scraping logic here
+        pass
+
+    def write_to_excel(self, repos):
+        # TODO: Implement Excel formatting and saving
+        pass
+
+if __name__ == "__main__":
+    app = ctk.CTk()
+    GitHubExcelApp(app)
+    app.mainloop()

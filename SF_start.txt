@@ -1,0 +1,192 @@
+""" 
+Attendance Visualizer App 
+ 
+Challenge Prompt: 
+The university wants a desktop app that helps administrators visualize and analyze student attendance data. 
+ 
+Requirements: 
+1. Use Tkinter with a modern layout (clean and user-friendly). 
+2. File Operations: 
+   - "Load CSV" button to select and load attendance CSV files 
+   - Display loaded file name and basic info (rows, columns) 
+3. Data Cleaning & Processing: 
+   - Handle missing values and inconsistent data 
+   - Calculate attendance statistics (total classes, present, absent, percentage) 
+   - Group data by student, course, or date as needed 
+4. Visualization: 
+   - Generate basic charts (bar chart, pie chart, or line graph) 
+   - Show attendance trends and summaries 
+   - Display charts within the GUI 
+5. Export Functionality: 
+   - "Export to Excel" button to save processed data and summaries 
+   - Include calculated statistics in the Excel output 
+6. Data Summary Display: 
+   - Show key metrics in a dedicated frame 
+   - Display top/bottom performing students or courses 
+7. Bonus: 
+   - Multiple chart types selection 
+   - Date range filtering 
+   - Advanced statistics (standard deviation, trends) 
+ 
+This script provides the starter code template for the challenge. 
+""" 
+ 
+import tkinter as tk 
+from tkinter import ttk, filedialog, messagebox 
+import pandas as pd 
+import matplotlib.pyplot as plt 
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg 
+import numpy as np 
+ 
+class AttendanceVisualizer: 
+    def __init__(self, root): 
+        self.root = root 
+        self.root.title("Attendance Visualizer") 
+        self.root.geometry("800x700") 
+        
+        # Data storage 
+        self.df = None 
+        self.processed_data = None 
+        
+        # File Operations Frame 
+        self.file_frame = ttk.LabelFrame(root, text="File Operations", padding=(10, 10)) 
+        self.file_frame.pack(fill="x", padx=10, pady=5) 
+        
+        self.load_button = ttk.Button(self.file_frame, text="Load CSV", command=self.load_csv) 
+        self.load_button.pack(side="left", padx=5) 
+        
+        self.file_info_label = ttk.Label(self.file_frame, text="No file loaded") 
+        self.file_info_label.pack(side="left", padx=10) 
+        
+        # TODO: Add export to Excel button 
+        
+        # Data Processing Frame 
+        self.process_frame = ttk.LabelFrame(root, text="Data Processing", padding=(10, 10)) 
+        self.process_frame.pack(fill="x", padx=10, pady=5) 
+        
+        self.clean_button = ttk.Button(self.process_frame, text="Clean & Process Data", command=self.clean_and_process) 
+        self.clean_button.pack(side="left", padx=5) 
+        
+        # TODO: Add filtering options (date range, course selection, etc.) 
+        
+        # Summary Display Frame 
+        self.summary_frame = ttk.LabelFrame(root, text="Data Summary", padding=(10, 10)) 
+        self.summary_frame.pack(fill="x", padx=10, pady=5) 
+        
+        # TODO: Add widgets to display key statistics and summaries 
+        
+        # Visualization Frame 
+        self.viz_frame = ttk.LabelFrame(root, text="Visualization", padding=(10, 10)) 
+        self.viz_frame.pack(fill="both", expand=True, padx=10, pady=5) 
+        
+        # Chart type selection 
+        self.chart_type_var = tk.StringVar(value="bar") 
+        self.chart_frame = ttk.Frame(self.viz_frame) 
+        self.chart_frame.pack(fill="x", pady=5) 
+        
+        ttk.Label(self.chart_frame, text="Chart Type:").pack(side="left", padx=5) 
+        
+        # TODO: Add chart type selection (bar, pie, line) 
+        # TODO: Add "Generate Chart" button 
+        
+        # Chart display area 
+        self.chart_canvas_frame = ttk.Frame(self.viz_frame) 
+        self.chart_canvas_frame.pack(fill="both", expand=True, pady=5) 
+        
+        # TODO: Add matplotlib canvas for chart display 
+        
+    def load_csv(self): 
+        """ Load CSV file and display basic information """ 
+        file_path = filedialog.askopenfilename(
+            title="Select Attendance CSV File",
+            filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+        )
+        
+        if file_path: 
+            try: 
+                # TODO: Load CSV using pandas 
+                # TODO: Display file information (name, rows, columns) 
+                # TODO: Show preview of first few rows 
+                pass 
+            except Exception as e: 
+                messagebox.showerror("Error", f"Failed to load file: {str(e)}") 
+    
+    def clean_and_process(self): 
+        """ Clean data and calculate attendance statistics """ 
+        if self.df is None: 
+            messagebox.showwarning("Warning", "Please load a CSV file first") 
+            return 
+            
+        try: 
+            # TODO: Implement data cleaning logic 
+            # - Handle missing values 
+            # - Standardize date formats 
+            # - Clean student names and course codes 
+            # - Calculate attendance percentages 
+            # - Group data for analysis 
+            pass 
+        except Exception as e: 
+            messagebox.showerror("Error", f"Data processing failed: {str(e)}") 
+    
+    def update_summary_display(self): 
+        """ Update the summary statistics display """ 
+        if self.processed_data is None: 
+            return 
+            
+        # TODO: Calculate and display key metrics: 
+        # - Total students 
+        # - Average attendance rate 
+        # - Best/worst performing students 
+        # - Course-wise attendance 
+        # - Date-wise trends 
+        pass 
+    
+    def generate_chart(self): 
+        """ Generate and display the selected chart type """ 
+        if self.processed_data is None: 
+            messagebox.showwarning("Warning", "Please process data first") 
+            return 
+            
+        try: 
+            # TODO: Create matplotlib figure based on selected chart type 
+            # TODO: Generate appropriate chart (bar, pie, line) 
+            # TODO: Display chart in the GUI using FigureCanvasTkAgg 
+            pass 
+        except Exception as e: 
+            messagebox.showerror("Error", f"Chart generation failed: {str(e)}") 
+    
+    def export_to_excel(self): 
+        """ Export processed data and summaries to Excel """ 
+        if self.processed_data is None: 
+            messagebox.showwarning("Warning", "Please process data first") 
+            return 
+            
+        file_path = filedialog.asksaveasfilename(
+            title="Save Excel File",
+            defaultextension=".xlsx",
+            filetypes=[("Excel files", "*.xlsx"), ("All files", "*.*")]
+        )
+        
+        if file_path: 
+            try: 
+                # TODO: Create Excel file with multiple sheets: 
+                # - Raw data 
+                # - Processed data 
+                # - Summary statistics 
+                # - Charts (if possible) 
+                pass 
+            except Exception as e: 
+                messagebox.showerror("Error", f"Export failed: {str(e)}") 
+    
+    def apply_filters(self): 
+        """ Apply date range and other filters to the data """ 
+        # TODO: Implement filtering logic 
+        # - Date range selection 
+        # - Course filtering 
+        # - Student filtering 
+        pass 
+ 
+if __name__ == "__main__": 
+    root = tk.Tk() 
+    app = AttendanceVisualizer(root) 
+    root.mainloop()

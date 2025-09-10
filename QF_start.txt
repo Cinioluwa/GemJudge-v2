@@ -1,0 +1,75 @@
+"""
+Student Profile Generator App
+
+Challenge Prompt:
+The university wants a desktop app that helps students auto-generate a simple profile card.
+
+Requirements:
+1. Use Tkinter with a modern layout (clean and user-friendly).
+2. Input fields:
+   - Full Name
+   - Department
+   - Level
+   - CGPA
+   - Skills (comma-separated)
+3. "Generate Profile" button:
+   - Displays all info inside a stylized LabelFrame below.
+   - Capitalize the name properly.
+   - CGPA should appear green if ≥ 2.5, red if < 2.5.
+4. "Clear" button:
+   - Clears all input fields and profile display.
+5. Bonus:
+   - Save submitted profiles to `student_profiles.csv`.
+
+This script provides the starter code template for the challenge.
+"""
+
+import tkinter as tk
+from tkinter import ttk
+
+class StudentProfileGenerator:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Student Profile Generator")
+        self.root.geometry("500x600")
+
+        # Input Frame
+        self.input_frame = ttk.LabelFrame(root, text="Student Information", padding=(10, 10))
+        self.input_frame.pack(fill="x", padx=10, pady=10)
+
+        # TODO: Add input fields for Full Name, Department, Level, CGPA, and Skills
+
+        # Profile Display Frame
+        self.profile_frame = ttk.LabelFrame(root, text="Generated Profile", padding=(10, 10))
+        self.profile_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+        # TODO: Add a widget to display the generated profile
+
+        # Buttons
+        self.button_frame = ttk.Frame(root, padding=(10, 10))
+        self.button_frame.pack(fill="x", padx=10, pady=10)
+
+        self.generate_button = ttk.Button(self.button_frame, text="Generate Profile", command=self.generate_profile)
+        self.generate_button.pack(side="left", padx=5)
+
+        self.clear_button = ttk.Button(self.button_frame, text="Clear", command=self.clear_all)
+        self.clear_button.pack(side="left", padx=5)
+
+        # TODO: Add a "Save to CSV" button and its functionality
+
+    def generate_profile(self):
+        # TODO: Implement logic to generate and display the profile
+        pass
+
+    def clear_all(self):
+        # TODO: Implement logic to clear all input fields and the profile display
+        pass
+
+    def save_to_csv(self):
+        # TODO: Implement logic to save the profile to a CSV file
+        pass
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = StudentProfileGenerator(root)
+    root.mainloop()

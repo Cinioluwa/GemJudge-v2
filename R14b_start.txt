@@ -1,0 +1,49 @@
+def kaprekar_process(num: int) -> tuple[list[int], dict]:
+    """
+    Perform Kaprekar's process on a 4-digit number until a cycle is detected.
+    
+    Process:
+    1. Take a 4-digit number (pad with zeros if needed)
+    2. Arrange digits in descending order to get largest number
+    3. Arrange digits in ascending order to get smallest number  
+    4. Subtract smallest from largest to get next number
+    5. Repeat until a number repeats (cycle detected)
+    
+    Args:
+        num: Integer between 1 and 9999 with at least 2 distinct digits
+        
+    Returns:
+        tuple containing:
+        - List of numbers in the sequence (including the repeated number)
+        - Dictionary with analysis: {"steps": int, "cycle_start": int, "cycle_length": int}
+        
+    Returns ([], {"error": "message"}) for invalid input.
+    """
+    # Validate input
+    if not (1 <= num <= 9999):
+        return [], {"error": "Number must be between 1 and 9999"}
+    
+    num_str = f"{num:04d}"
+    if len(set(num_str)) == 1:
+        return [], {"error": "All digits cannot be the same"}
+    
+    sequence = []
+    seen = {}  # Maps number to its first occurrence index
+    current = num
+    
+    # TODO: Implement the Kaprekar process
+    # 1. Convert current number to 4-digit string
+    # 2. Create largest and smallest arrangements
+    # 3. Calculate next number (largest - smallest)
+    # 4. Check if we've seen this number before
+    # 5. If yes, we found a cycle - return results
+    # 6. If no, add to sequence and continue
+    # 7. Limit to 100 iterations to prevent infinite loops
+    
+    pass  # Replace with your implementation
+
+
+# Test cases
+print(kaprekar_process(3524))  # Should find cycle
+print(kaprekar_process(1111))  # Should return error
+print(kaprekar_process(6174))  # Kaprekar's constant
